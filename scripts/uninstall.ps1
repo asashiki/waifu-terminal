@@ -1,33 +1,22 @@
-# Waifu Terminal - uninstall / rollback
-# Restores WT settings + PS profile backups created by the setup scripts,
-# removes slot profiles and generated files. Does NOT uninstall components
-# (see notes at the bottom for manual component removal).
+# Restore WT settings + PS profile backups, remove slot profiles and generated files.
 $ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot '_lib.ps1')
 
-$wtCandidates = @(
-    (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'),
-    (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\settings.json')
-)
-$wt = $null
-foreach ($p in $wtCandidates) { if (Test-Path $p) { $wt = $p; break } }
-
+$wt = Get-WtSettingsPath
 if ($wt) {
     $backup = "$wt.waifu-backup.json"
     if (Test-Path $backup) {
         Copy-Item $backup $wt -Force
-        Write-Output "WT settings restored from backup"
+        Write-Output 'WT settings restored from backup'
     } else {
-        # no backup: surgically remove waifu additions
         $j = Get-Content $wt -Raw | ConvertFrom-Json
         $slotGuidFile = Join-Path $PSScriptRoot 'wallpaper-slots.json'
         $guids = @()
         if (Test-Path $slotGuidFile) { $guids = Get-Content $slotGuidFile -Raw | ConvertFrom-Json }
         $j.profiles.list = @($j.profiles.list | Where-Object { $guids -notcontains $_.guid })
-        if ($j.theme -eq 'waifu-mocha') { $j.theme = 'dark' }
-        $out = $j | ConvertTo-Json -Depth 100
-        [IO.File]::WriteAllText("$wt.tmp", $out, (New-Object System.Text.UTF8Encoding $false))
-        Move-Item "$wt.tmp" $wt -Force
-        Write-Output "WT settings cleaned (no backup found)"
+        if ($j.theme -eq 'waifu-indigo' -or $j.theme -eq 'waifu-mocha') { $j.theme = 'dark' }
+        Write-WtSettingsAtomic $j $wt
+        Write-Output 'WT settings cleaned (no backup found)'
     }
 }
 
@@ -49,6 +38,7 @@ if (Test-Path $prof) {
 
 Remove-Item (Join-Path $env:USERPROFILE 'Pictures\wt-slot-*.png') -Force -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $env:TEMP 'waifu-wallpaper-cache') -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $env:LOCALAPPDATA 'waifu-terminal') -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output 'generated slot images + cache removed'
 
 Write-Output @'
@@ -60,5 +50,5 @@ Manual component removal (optional):
   PowerShell 7: delete %LOCALAPPDATA%\Programs\PowerShell (or winget uninstall Microsoft.PowerShell)
   Font: Settings > Personalization > Fonts > uninstall "CaskaydiaCove NF"
   Module: delete Documents\PowerShell\Modules\Terminal-Icons
-  pi theme: delete ~/.pi/agent/themes/catppuccin-mocha.json
+  pi theme: delete ~/.pi/agent/themes/indigo-night.json
 '@

@@ -1,11 +1,14 @@
-# Put your anime wallpapers here
+# Wallpapers
 
-- Best: transparent-background character PNGs (cutouts)
-- Also fine: JPG / opaque images (they render as a framed card)
-- Recommended size: anything - images are auto-trimmed and scaled
+Live folder: `%USERPROFILE%\Pictures\terminal-wallpapers\`
 
-This folder is a placeholder; the setup uses
-`%USERPROFILE%\Pictures\terminal-wallpapers\` as the live wallpaper directory.
-Copy your images there when the AI agent asks (or after manual install).
+`samples/` is a starter pack. Setup copies it into the live folder only when
+that folder is empty, so your own files are never overwritten.
 
-Every new terminal tab picks one at random and keeps it.
+What works:
+
+- Transparent character PNGs (best)
+- Portraits on a flat dark void (the engine knocks the void out from the edges)
+- Ordinary photos (right-side panel, left side fades so text stays readable)
+
+Every new terminal tab picks a different file.

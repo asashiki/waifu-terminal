@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "console_title_template": "{{ .Folder }}",
+  "secondary_prompt": {
+    "template": "  ",
+    "foreground": "#5C6B7A"
+  },
+  "transient_prompt": {
+    "template": "› ",
+    "foreground": "#C45C6A",
+    "foreground_templates": [
+      "{{ if gt .Code 0 }}#D46A78{{ end }}"
+    ]
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "path",
+          "style": "plain",
+          "foreground": "#C4A574",
+          "properties": {
+            "style": "agnoster",
+            "max_depth": 3,
+            "folder_separator_icon": "/",
+            "home_icon": "~"
+          },
+          "template": "{{ .Path }}"
+        },
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "#8FA4C4",
+          "foreground_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}#C4A574{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#C45C6A{{ end }}"
+          ],
+          "properties": {
+            "fetch_status": true,
+            "branch_icon": "",
+            "commit_icon": "",
+            "branch_ahead_and_behind_icon": ""
+          },
+          "template": "{{ if .HEAD }}  {{ .HEAD }}{{ if .Working.Changed }}*{{ end }}{{ if .Staging.Changed }}+{{ end }}{{ end }}"
+        },
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "#5C6B7A",
+          "properties": {
+            "threshold": 3000,
+            "style": "round"
+          },
+          "template": "  {{ .FormattedMs }}"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "overflow": "hide",
+      "segments": [
+        {
+          "type": "time",
+          "style": "plain",
+          "foreground": "#5C6B7A",
+          "template": "{{ .CurrentDate | date .Format }}",
+          "properties": {
+            "time_format": "15:04"
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "#C45C6A",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}#D46A78{{ end }}"
+          ],
+          "properties": {
+            "always_enabled": true
+          },
+          "template": "›"
+        }
+      ]
+    }
+  ]
+}

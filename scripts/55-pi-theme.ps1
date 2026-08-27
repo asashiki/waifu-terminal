@@ -1,7 +1,6 @@
-# Waifu Terminal - optional: pi coding-agent theme (Catppuccin Mocha, tinted tool blocks)
-# Only applied if ~/.pi/agent exists (pi installed). Hot-reloads on theme file edit.
+# Optional: apply Indigo Night to the pi coding agent if ~/.pi/agent exists.
 $ErrorActionPreference = 'Stop'
-$setupDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $PSScriptRoot '_lib.ps1')
 
 $piAgent = Join-Path $env:USERPROFILE '.pi\agent'
 if (-not (Test-Path $piAgent)) {
@@ -10,15 +9,17 @@ if (-not (Test-Path $piAgent)) {
 }
 $themesDir = Join-Path $piAgent 'themes'
 New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
-Copy-Item (Join-Path $setupDir '..\config\pi-theme.json') (Join-Path $themesDir 'catppuccin-mocha.json') -Force
+Copy-Item (Join-Path $script:WaifuConfigDir 'pi-theme.json') (Join-Path $themesDir 'indigo-night.json') -Force
+$legacy = Join-Path $themesDir 'catppuccin-mocha.json'
+if (Test-Path $legacy) { Remove-Item $legacy -Force -ErrorAction SilentlyContinue }
 
 $settingsPath = Join-Path $piAgent 'settings.json'
 if (Test-Path $settingsPath) {
     $j = Get-Content $settingsPath -Raw | ConvertFrom-Json
-    $j.theme = 'catppuccin-mocha'
+    $j.theme = 'indigo-night'
     $out = $j | ConvertTo-Json -Depth 100
     [IO.File]::WriteAllText($settingsPath, $out, (New-Object System.Text.UTF8Encoding $false))
-    Write-Output 'pi theme set to catppuccin-mocha (restart pi sessions to apply)'
+    Write-Output 'pi theme set to indigo-night (restart pi sessions to apply)'
 } else {
     Write-Output "pi settings.json not found at $settingsPath - theme file copied, set theme manually"
 }

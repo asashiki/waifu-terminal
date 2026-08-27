@@ -1,0 +1,18 @@
+{
+  "version": 4,
+  "canvasWidth": 1600,
+  "canvasHeight": 900,
+  "charHeightFrac": 0.80,
+  "maxWidthFrac": 0.44,
+  "fadeStartFrac": 0.50,
+  "fadeEndFrac": 0.66,
+  "marginRight": 28,
+  "marginBottom": 12,
+  "imageOpacity": 1.0,
+  "windowOpacity": 94,
+  "unfocusedOpacity": 76,
+  "slotCount": 8,
+  "padding": "10, 52, 10, 16",
+  "fontFace": "CaskaydiaCove NF",
+  "fontSize": 12
+}

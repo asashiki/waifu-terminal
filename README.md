@@ -1,48 +1,39 @@
 <div align="center">
 
-# 🌸 waifu-terminal
+# waifu-terminal
 
-**Catppuccin Mocha + anime wallpapers, one prompt away.**
+**Indigo Night. A new companion every tab.**
 
-Windows Terminal, but make it cute: pastel Mocha colors, acrylic blur, a two-line
-Nerd Font prompt, fastfetch on open, `z` jumps, and a **random anime wallpaper for
-every tab** that scales with your window.
-
-*Designed to be installed by your AI agent in one shot.*
+A Windows Terminal setup whose whole point is this: **every new tab and every
+new window draws a different picture**, then gets out of the way so you can
+read the text.
 
 </div>
 
 ---
 
-## ✨ What you get
+The original pass painted Catppuccin Mocha on top of a ghosted sticker and
+called it a theme. The wallpaper was the only idea worth keeping. This rewrite
+treats the character as the identity and the rest as a quiet night window.
 
 | | |
 |---|---|
-| 🎨 **Catppuccin Mocha everywhere** | Terminal scheme, syntax highlighting, prompt, fastfetch, pi-agent theme |
-| 🖼️ **Random wallpaper per tab** | Drop transparent PNGs in a folder; every new tab picks one, tabs keep their own |
-| 📐 **Scales with your window** | Character sits bottom-right at ~70% height whether the window is small or maximized |
-| 🫧 **Acrylic + dim-on-blur** | 90% opacity focused, soft 65% when you look away, seamless one-color tab bar |
-| ⚡ **fastfetch banner** | Once per new tab, with Nerd Font icons |
-| 🧠 **Smart prompt** | Two-line Oh My Posh prompt: OS icon, path, git status, execution time, clock |
-| 🚀 **zoxide + history prediction** | `z proj` jumps anywhere; ghost-text completions |
-| 🔧 **Fully reversible** | Backups + one-script uninstall |
+| Random picture per tab | Shuffle bag, no immediate repeats, avoids images already sitting on other tabs |
+| Cutout that can sit next to text | Studio-void knockout, halo despill, left-column fade baked into the PNG |
+| The picture stays vivid | Opacity 1.0 — no more double-fading the art down to 40% |
+| Palette from the picture | Cursor and selection pick up a color from the figure |
+| Reversible | Backups + one-script uninstall |
 
-## 🤖 Install with your AI agent (recommended)
-
-Have pi, Claude Code, Cursor, Copilot, or any local coding agent? Send it this message:
+## Install with an AI agent
 
 ```text
-Clone https://github.com/asashiki/waifu-terminal and read its AGENTS.md,
-then set up my terminal by following it exactly. Ask me for wallpaper images
-when it's time, then verify everything works.
+Clone this repo and read AGENTS.md, then set up my terminal by following it
+exactly. Verify a new tab gets a different wallpaper from the last one.
 ```
 
-That's it. The agent runs the scripts, asks you for anime PNGs at the right moment,
-and verifies the result. Every script is idempotent and has fallbacks baked in.
+Windows 10/11 · per-user · no admin.
 
-> Windows 10/11 · no admin rights needed · everything installs per-user
-
-## 📼 Install manually (no agent)
+## Install manually
 
 ```powershell
 git clone https://github.com/asashiki/waifu-terminal
@@ -53,47 +44,61 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/10-install.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/20-apply-wt.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/30-setup-slots.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/40-apply-profile.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/55-pi-theme.ps1   # optional (pi agent)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/51-prewarm.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/55-pi-theme.ps1   # optional
 ```
 
-Then put your images in `%USERPROFILE%\Pictures\terminal-wallpapers\` and open new tabs.
+Open a new tab. Then another. The picture should change.
 
-## 🖼️ Wallpapers
+## Wallpapers
 
-- Put **transparent-background character PNGs** in `%USERPROFILE%\Pictures\terminal-wallpapers\`
-- Transparent edges are auto-trimmed; the character is pasted bottom-right at ~70% window height
-- Every new tab picks a random one (never twice in a row); up to 8 tabs hold independent wallpapers
-- Opaque screenshots work too, but look like a framed card instead of a cutout
+Drop files in `%USERPROFILE%\Pictures\terminal-wallpapers\`.
 
-## 🔧 Tune it
+- Best: transparent-background character PNGs
+- Also good: portraits on a flat dark void — the engine flood-fills the void
+  away from the edges and feathers the silhouette
+- Opaque photos become a right-side panel that fades into the text column
+
+A small sample pack ships in `wallpapers/samples/` and is copied on first
+setup if your folder is empty. Replace them with your own.
+
+Every new tab picks from a shuffle bag (full cycle before a repeat) and skips
+pictures already live on other tabs when it can. Up to 8 tabs hold independent
+images. Type `waifu` in the shell to reroll the current tab; `waifu status`
+prints the filename.
+
+## Tune it
+
+All visual knobs live in `config/layout.json` and `config/palette.json`.
+Change, then re-run the matching script, then `scripts/51-prewarm.ps1`.
 
 | Knob | Default | File |
 |---|---|---|
-| Character size | ~70% height | `scripts/50-random-wallpaper.ps1` → `$targetH` |
-| Wallpaper opacity | 0.4 | `scripts/20-apply-wt.ps1` |
-| Window opacity / blur | 90 / 65 | `scripts/20-apply-wt.ps1` |
-| Independent-tab count | 8 | `scripts/30-setup-slots.ps1` → `-SlotCount` |
-| Prompt layout | two-line | `config/mocha-plus.omp.json` |
+| Character size / fade / canvas | 80% height, fade 50–66% | `config/layout.json` |
+| Window glass | 94 focused, 76 unfocused | `config/layout.json` |
+| Colors | Indigo Night | `config/palette.json` |
+| Prompt | two quiet lines, `›` | `config/indigo-night.omp.json` |
+| Independent tabs | 8 | `config/layout.json` → `slotCount` |
 
-Change → re-run that script → done.
-
-## 🧯 Uninstall
+## Uninstall
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
 ```
 
-Restores your original Windows Terminal settings and PowerShell profile, removes generated files.
+## Why the engine looks like this
 
-## ⚠️ Notes
+Windows Terminal stores `backgroundImage` per profile, not per tab, and only
+reloads when the **path string** changes. So the setup keeps eight clone
+profiles, writes composed PNGs to `%LOCALAPPDATA%\waifu-terminal\slots\`,
+alternates `a.png`/`b.png` to force a reload, and rotates `defaultProfile` so
+the next tab lands on a different slot.
 
-- Windows Terminal's background image is per-profile: the 8-slot rotation is what gives each
-  tab its own wallpaper (9th tab onward reuses slots - the oldest tab's picture updates).
-- ANSI colors have no alpha: tool blocks in agents (pi theme included) use near-background
-  tints to stay subtle. Fully transparent blocks are possible but reduce readability.
-- `AGENTS.md` documents ten Windows Terminal landmines the scripts handle - worth a read
-  before you modify anything.
+The compositor does the art job the old script skipped: knock out a flat
+studio background, trim, place the figure bottom-right, and fade the left
+half to fully transparent so the prompt stays readable **without** washing
+the character out. See `AGENTS.md` for the landmines.
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

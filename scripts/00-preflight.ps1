@@ -1,7 +1,7 @@
 # Waifu Terminal - preflight checks (safe to re-run)
 # Detects: Windows version, Windows Terminal, PowerShell, encoding, network, existing components
 $ErrorActionPreference = 'Continue'
-Write-Output '=== Waifu Terminal Preflight ==='
+Write-Output '=== Waifu Terminal Preflight (Indigo Night) ==='
 
 # 1. Windows version
 $os = [System.Environment]::OSVersion.Version
@@ -57,6 +57,12 @@ Write-Output ("Documents: $docs")
 
 # 8. Wallpaper source dir
 $wp = Join-Path $env:USERPROFILE 'Pictures\terminal-wallpapers'
-Write-Output ("wallpapers dir: $wp -> " + $(if (Test-Path $wp) { "{0} files" -f @(Get-ChildItem $wp -File -ErrorAction SilentlyContinue).Count } else { 'not created yet' }))
+Write-Output ("wallpapers dir: $wp -> " + $(if (Test-Path $wp) { "{0} files" -f @(Get-ChildItem $wp -File -ErrorAction SilentlyContinue).Count } else { 'not created yet (samples seed on setup)' }))
+
+$data = Join-Path $env:LOCALAPPDATA 'waifu-terminal'
+Write-Output ("data dir: $data -> " + $(if (Test-Path $data) { 'present' } else { 'will be created' }))
+
+$samples = Join-Path $PSScriptRoot '..\wallpapers\samples'
+Write-Output ("bundled samples: " + $(if (Test-Path $samples) { "{0} files" -f @(Get-ChildItem $samples -File -ErrorAction SilentlyContinue).Count } else { 'missing' }))
 
 Write-Output '=== preflight done ==='

@@ -1,99 +1,107 @@
 # Waifu Terminal - Windows Terminal appearance (idempotent)
-# Applies: Catppuccin Mocha scheme, font, acrylic, opacity, padding, tab-bar theme, bg image defaults
-# CRITICAL RULES (learned the hard way):
-#  - write settings.json ATOMICALLY (tmp + Move-Item) or WT may read a half-written file and show theme errors
-#  - WT custom themes live in a top-level "themes" ARRAY, each item has a "name" field (NOT a map!)
-#  - unfocusedAppearance must repeat backgroundImage or focus changes fall back to defaults bg (image flicker)
-#  - this script must NOT touch profiles.list (slot profiles are managed by 30-setup-slots.ps1)
+# Applies Indigo Night scheme, font, acrylic, padding, tab theme, bg defaults.
+# Does NOT touch profiles.list (30-setup-slots.ps1 owns that).
+#
+# RULES:
+#  - write settings.json ATOMICALLY (tmp + Move-Item)
+#  - WT custom themes are an ARRAY of objects with a name field, not a map
+#  - this script must not edit profiles.list
 param([string]$WtSettingsPath)
 
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '_lib.ps1')
 
-if (-not $WtSettingsPath) {
-    $candidates = @(
-        (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'),
-        (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\settings.json')
-    )
-    foreach ($p in $candidates) { if (Test-Path $p) { $WtSettingsPath = $p; break } }
-}
-if (-not (WtSettingsPath)) { throw 'Windows Terminal settings.json not found. Is Windows Terminal installed?' }
+$WtSettingsPath = Get-WtSettingsPath $WtSettingsPath
+if (-not $WtSettingsPath) { throw 'Windows Terminal settings.json not found. Is Windows Terminal installed?' }
 Write-Output "target: $WtSettingsPath"
 
-# backup once
 $backup = "$WtSettingsPath.waifu-backup.json"
 if (-not (Test-Path $backup)) { Copy-Item $WtSettingsPath $backup; Write-Output "backup: $backup" }
 
-function Set-Prop($obj, [string]$name, $val) {
-    if ($obj.PSObject.Properties[$name]) { $obj.$name = $val }
-    else { $obj | Add-Member -NotePropertyName $name -NotePropertyValue $val -Force }
-}
-
+$pal = Get-WaifuPalette
+$layout = Get-WaifuLayout
 $json = Get-Content $WtSettingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
-# --- Catppuccin Mocha color scheme (official catppuccin/windows-terminal values) ---
 $scheme = [pscustomobject][ordered]@{
-    name                = 'Catppuccin Mocha'
-    background          = '#1E1E2E'; foreground = '#CDD6F4'; cursorColor = '#F5E0DC'; selectionBackground = '#585B70'
-    black               = '#45475A'; red = '#F38BA8'; green = '#A6E3A1'; yellow = '#F9E2AF'; blue = '#89B4FA'; purple = '#F5C2E7'; cyan = '#94E2D5'; white = '#BAC2DE'
-    brightBlack         = '#585B70'; brightRed = '#F38BA8'; brightGreen = '#A6E3A1'; brightYellow = '#F9E2AF'; brightBlue = '#89B4FA'; brightPurple = '#F5C2E7'; brightCyan = '#94E2D5'; brightWhite = '#A6ADC8'
+    name                = 'Indigo Night'
+    background          = $pal.ink
+    foreground          = $pal.cotton
+    cursorColor         = $pal.cursor
+    selectionBackground = $pal.selection
+    black               = $pal.black
+    red                 = $pal.red
+    green               = $pal.green
+    yellow              = $pal.yellow
+    blue                = $pal.blue
+    purple              = $pal.purple
+    cyan                = $pal.cyan
+    white               = $pal.white
+    brightBlack         = $pal.brightBlack
+    brightRed           = $pal.brightRed
+    brightGreen         = $pal.brightGreen
+    brightYellow        = $pal.brightYellow
+    brightBlue          = $pal.brightBlue
+    brightPurple        = $pal.brightPurple
+    brightCyan          = $pal.brightCyan
+    brightWhite         = $pal.brightWhite
 }
 $schemes = @()
-if ($json.schemes) { $schemes = @($json.schemes | Where-Object { $_.name -ne 'Catppuccin Mocha' }) }
+if ($json.schemes) { $schemes = @($json.schemes | Where-Object { $_.name -ne 'Indigo Night' -and $_.name -ne 'Catppuccin Mocha' }) }
 $json.schemes = @($schemes + $scheme)
 
-# --- profile defaults ---
 $profiles = $json.profiles
-if (-not $profiles.defaults) { Set-Prop $profiles 'defaults' ([pscustomobject]@{}) }
+if (-not $profiles.defaults) { Set-WaifuProp $profiles 'defaults' ([pscustomobject]@{}) }
 $d = $profiles.defaults
 
 $font = $d.font
-if (-not $font) { Set-Prop $d 'font' ([pscustomobject]@{}); $font = $d.font }
-Set-Prop $font 'face' 'CaskaydiaCove NF'
-Set-Prop $font 'size' 11
-Set-Prop $font 'features' ([pscustomobject][ordered]@{ calt = 1; liga = 1 })
+if (-not $font) { Set-WaifuProp $d 'font' ([pscustomobject]@{}); $font = $d.font }
+Set-WaifuProp $font 'face' $layout.fontFace
+Set-WaifuProp $font 'size' ([int]$layout.fontSize)
+Set-WaifuProp $font 'features' ([pscustomobject][ordered]@{ calt = 1; liga = 1 })
 
-Set-Prop $d 'colorScheme' 'Catppuccin Mocha'
-Set-Prop $d 'opacity' 90
-Set-Prop $d 'useAcrylic' $true
-Set-Prop $d 'padding' 12
-Set-Prop $d 'intenseTextStyle' 'bright'
-Set-Prop $d 'cursorShape' 'filledBox'
+Set-WaifuProp $d 'colorScheme' 'Indigo Night'
+Set-WaifuProp $d 'opacity' ([int]$layout.windowOpacity)
+Set-WaifuProp $d 'useAcrylic' $true
+Set-WaifuProp $d 'padding' $layout.padding
+Set-WaifuProp $d 'intenseTextStyle' 'bold'
+Set-WaifuProp $d 'cursorShape' 'bar'
+Set-WaifuProp $d 'adjustIndistinguishableColors' 'always'
 
-# background image: transparent-canvas PNGs generated by 50-random-wallpaper.ps1
-# uniform stretch fits the canvas to the window so the character scales with window size
-Set-Prop $d 'backgroundImage' (Join-Path $env:USERPROFILE 'Pictures\wt-slot-1-a.png')
-Set-Prop $d 'backgroundImageOpacity' 0.4
-Set-Prop $d 'backgroundImageStretchMode' 'uniform'
-Set-Prop $d 'backgroundImageAlignment' 'bottomRight'
+# Character alpha is baked into the PNG. Do not double-fade with a 0.4 image opacity.
+Set-WaifuProp $d 'backgroundImage' (Get-WaifuSlotPath 1 'a')
+Set-WaifuProp $d 'backgroundImageOpacity' ([double]$layout.imageOpacity)
+Set-WaifuProp $d 'backgroundImageStretchMode' 'uniform'
+Set-WaifuProp $d 'backgroundImageAlignment' 'bottomRight'
 
 $unfocus = [pscustomobject][ordered]@{
-    opacity    = 65
+    opacity    = [int]$layout.unfocusedOpacity
     useAcrylic = $true
 }
-Set-Prop $d 'unfocusedAppearance' $unfocus
+Set-WaifuProp $d 'unfocusedAppearance' $unfocus
 
-# --- tab bar theme: same color as terminal background for a seamless look ---
-# WT expects: "themes": [ { "name": "...", "tabRow": {...}, "window": {...} } ]  (ARRAY with name!)
+# Active tab matches the terminal so the window reads as one piece of glass.
 $wtTheme = [pscustomobject][ordered]@{
-    name   = 'waifu-mocha'
+    name   = 'waifu-indigo'
+    tab    = [pscustomobject][ordered]@{
+        background           = $pal.ink
+        unfocusedBackground  = $pal.inkDeep
+    }
     tabRow = [pscustomobject][ordered]@{
-        background          = '#1E1E2E'
-        unfocusedBackground = '#1E1E2E'
+        background          = $pal.inkDeep
+        unfocusedBackground = $pal.inkDeep
     }
     window = [pscustomobject][ordered]@{
         applicationTheme = 'dark'
     }
 }
-$json.themes = @($wtTheme)
-Set-Prop $json 'theme' 'waifu-mocha'
-Set-Prop $json 'useAcrylicInTabRow' $true
+$keep = @()
+if ($json.themes) { $keep = @($json.themes | Where-Object { $_.name -ne 'waifu-indigo' -and $_.name -ne 'waifu-mocha' }) }
+$json.themes = @($keep + $wtTheme)
+Set-WaifuProp $json 'theme' 'waifu-indigo'
+Set-WaifuProp $json 'useAcrylicInTabRow' $true
+Set-WaifuProp $json 'showTabsInTitlebar' $true
 
-# --- default profile -> PowerShell 7 slot 1 (profile entry managed by 30-setup-slots.ps1) ---
-$json.defaultProfile = '{574e775e-4f2a-5b96-ac1e-a2962a402336}'
+$json.defaultProfile = (Get-WaifuSlotGuidList)[0]
 
-# --- ATOMIC write: tmp + move (never let WT read a half-written file) ---
-$out = $json | ConvertTo-Json -Depth 100
-$tmpFile = "$WtSettingsPath.tmp"
-[IO.File]::WriteAllText($tmpFile, $out, (New-Object System.Text.UTF8Encoding $false))
-Move-Item -LiteralPath $tmpFile -Destination $WtSettingsPath -Force
-Write-Output 'WT settings updated (scheme / font / acrylic / padding / tab theme / bg defaults)'
+Write-WtSettingsAtomic $json $WtSettingsPath
+Write-Output 'WT settings updated (Indigo Night / font / acrylic / padding / tab theme / bg defaults)'
