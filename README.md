@@ -10,11 +10,15 @@ read the text.
 
 </div>
 
----
+<p align="center">
+  <img src="wallpapers/samples/01-white-shirt.jpg" alt="Dark blue sample wallpaper with a character on the right" width="30%">
+  <img src="wallpapers/samples/02-sailor-coat.jpg" alt="Indigo sailor-coat sample wallpaper" width="30%">
+  <img src="wallpapers/samples/04-silver-knit.jpg" alt="Silver-knit sample wallpaper for waifu-terminal" width="30%">
+</p>
 
-The original pass painted Catppuccin Mocha on top of a ghosted sticker and
-called it a theme. The wallpaper was the only idea worth keeping. This rewrite
-treats the character as the identity and the rest as a quiet night window.
+<p align="center"><sub>Three of the six wallpapers included in the sample pack.</sub></p>
+
+Install it once; every new Windows Terminal tab gets a different companion while the text area stays quiet and readable.
 
 | | |
 |---|---|
